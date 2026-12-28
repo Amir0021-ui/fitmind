@@ -116,7 +116,7 @@ themeToggle.addEventListener("click", () => {
 
 
 // =====================================
-// 3. تاریخچه محاسبات
+// 3. تاریخچه محاسبات و نمودار
 // =====================================
 
 const historyList = document.getElementById("historyList");
@@ -145,6 +145,187 @@ function saveHistory(data) {
     renderHistory();
 }
 
+// ساخت نمودار تغییرات BMI
+
+function createBMIChart() {
+    if (historyData.length < 2) {
+        return `
+            <div class="history-chart" style="
+                padding:20px;
+                margin-bottom:20px;
+                border-radius:18px;
+                background:var(--background);
+                text-align:center;
+            ">
+                <h3>📈 نمودار تغییرات BMI</h3>
+                <p style="color:var(--muted);margin-top:10px">
+                    برای نمایش نمودار، حداقل دو محاسبه BMI ثبت کن.
+                </p>
+            </div>
+        `;
+    }
+
+    const data = [...historyData].reverse();
+
+    const values = data.map(item => Number(item.bmi));
+
+    const minValue = Math.min(...values);
+    const maxValue = Math.max(...values);
+
+    const range = Math.max(maxValue - minValue, 2);
+
+    const lowerLimit = minValue - range * 0.3;
+    const upperLimit = maxValue + range * 0.3;
+
+    const width = 600;
+    const height = 230;
+
+    const left = 45;
+    const right = 575;
+    const top = 25;
+    const bottom = 175;
+
+    const points = data.map((item, index) => {
+        const x = data.length === 1
+            ? (left + right) / 2
+            : left + (index / (data.length - 1)) * (right - left);
+
+        const y = bottom -
+            ((Number(item.bmi) - lowerLimit) /
+            (upperLimit - lowerLimit)) * (bottom - top);
+
+        return {
+            x,
+            y,
+            bmi: item.bmi,
+            date: item.date
+        };
+    });
+
+    const linePoints = points
+        .map(point => `${point.x},${point.y}`)
+        .join(" ");
+
+    const circles = points.map(point => `
+        <circle
+            cx="${point.x}"
+            cy="${point.y}"
+            r="6"
+            fill="#5267ed"
+            stroke="white"
+            stroke-width="3"
+        />
+        <text
+            x="${point.x}"
+            y="${point.y - 14}"
+            text-anchor="middle"
+            font-size="12"
+            font-weight="bold"
+            fill="var(--text)"
+        >${point.bmi}</text>
+    `).join("");
+
+    const dateLabels = points.map((point, index) => {
+        if (
+            index !== 0 &&
+            index !== points.length - 1 &&
+            points.length > 5 &&
+            index % 2 !== 0
+        ) {
+            return "";
+        }
+
+        return `
+            <text
+                x="${point.x}"
+                y="205"
+                text-anchor="middle"
+                font-size="10"
+                fill="var(--muted)"
+            >${point.date}</text>
+        `;
+    }).join("");
+
+    return `
+        <div class="history-chart" style="
+            padding:20px;
+            margin-bottom:22px;
+            border-radius:20px;
+            background:var(--background);
+            border:1px solid var(--border);
+            overflow:hidden;
+        ">
+
+            <h3 style="margin-bottom:5px">
+                📈 روند تغییرات BMI
+            </h3>
+
+            <p style="
+                color:var(--muted);
+                font-size:13px;
+                margin-bottom:15px;
+            ">
+                تغییرات شاخص توده بدنی در محاسبات قبلی
+            </p>
+
+            <div style="width:100%;overflow-x:auto">
+                <svg
+                    viewBox="0 0 ${width} ${height}"
+                    style="width:100%;min-width:300px;display:block"
+                    role="img"
+                    aria-label="نمودار تغییرات BMI"
+                >
+
+                    <line
+                        x1="${left}"
+                        y1="${top}"
+                        x2="${left}"
+                        y2="${bottom}"
+                        stroke="var(--border)"
+                        stroke-width="1"
+                    />
+
+                    <line
+                        x1="${left}"
+                        y1="${bottom}"
+                        x2="${right}"
+                        y2="${bottom}"
+                        stroke="var(--border)"
+                        stroke-width="1"
+                    />
+
+                    <polyline
+                        points="${linePoints}"
+                        fill="none"
+                        stroke="#5267ed"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+
+                    ${circles}
+                    ${dateLabels}
+
+                </svg>
+            </div>
+
+            <div style="
+                display:flex;
+                justify-content:center;
+                gap:20px;
+                flex-wrap:wrap;
+                margin-top:12px;
+                font-size:13px;
+                color:var(--muted);
+            ">
+                <span>🔵 BMI ثبت‌شده</span>
+                <span>تعداد محاسبات: ${data.length}</span>
+            </div>
+
+        </div>
+    `;
+}
+
 function renderHistory() {
     historyList.innerHTML = "";
 
@@ -152,6 +333,8 @@ function renderHistory() {
         historyList.innerHTML = "<p>هنوز محاسبه‌ای ثبت نشده است.</p>";
         return;
     }
+
+    historyList.innerHTML = createBMIChart();
 
     historyData.forEach(item => {
         const div = document.createElement("div");
@@ -167,7 +350,9 @@ function renderHistory() {
 
 clearHistoryButton.addEventListener("click", () => {
     historyData = [];
+
     localStorage.removeItem("bmiHistory");
+
     renderHistory();
 });
 
@@ -337,8 +522,6 @@ function showAnalysis() {
         }
     }
 
-    // پیشنهاد تمرینی
-
     if (goal === "عضله‌سازی" || goal === "افزایش وزن") {
         workout.push("تمرین مقاومتی برای گروه‌های عضلانی مختلف");
         workout.push("شروع با ۲ تا ۳ جلسه تمرین در هفته");
@@ -360,8 +543,6 @@ function showAnalysis() {
         workout.push("در طول روز پیاده‌روی و وقفه‌های حرکتی داشته باش.");
     }
 
-    // پیشنهاد تغذیه
-
     if (goal === "افزایش وزن" || goal === "عضله‌سازی") {
         nutrition.push("وعده‌های غذایی منظم داشته باش.");
         nutrition.push("منابع پروتئین مانند تخم‌مرغ، لبنیات و حبوبات مصرف کن.");
@@ -375,8 +556,6 @@ function showAnalysis() {
         nutrition.push("میوه، سبزیجات و پروتئین کافی داشته باش.");
     }
 
-    // تحلیل خواب
-
     if (sleep === "ضعیف") {
         analysis.push("بهتر است روی منظم کردن ساعت خواب تمرکز کنی.");
     } else if (sleep === "متوسط") {
@@ -384,8 +563,6 @@ function showAnalysis() {
     } else {
         analysis.push("خواب خوب به حفظ انرژی و ریکاوری بدنت کمک می‌کند.");
     }
-
-    // نمودار BMI
 
     let chartHTML = "";
 
@@ -428,8 +605,6 @@ function showAnalysis() {
             </div>
         `;
     }
-
-    // نمایش گزارش
 
     questionContent.innerHTML = `
         <div class="analysis-result">
@@ -508,19 +683,33 @@ function showAnalysis() {
 function restartQuestionnaire() {
     currentQuestion = 0;
     answers = [];
-    // فعال‌سازی PWA
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-            .then(registration => {
-                console.log("FitMind PWA فعال شد:", registration.scope);
-            })
-            .catch(error => {
-                console.error("خطا در فعال‌سازی PWA:", error);
-            });
-    });
-}
+
     nextQuestion.style.display = "inline-block";
 
     showQuestion();
+}
+
+
+// =====================================
+// 7. فعال‌سازی PWA و Service Worker
+// =====================================
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("./sw.js")
+            .then(registration => {
+                console.log(
+                    "FitMind Service Worker فعال شد:",
+                    registration.scope
+                );
+            })
+            .catch(error => {
+                console.error(
+                    "خطا در فعال‌سازی Service Worker:",
+                    error
+                );
+            });
+
+    });
 }
