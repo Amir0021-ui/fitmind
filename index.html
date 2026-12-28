@@ -2,94 +2,270 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#1264c8">
-    <link rel="manifest" href="manifest.json">
-
-    <title>محاسبه BMI | تحلیل هوشمند بدن</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6755e8">
+  <meta name="description" content="FitMind؛ همراه هوشمند تناسب اندام، تمرین و تغذیه">
+  <title>FitMind | همراه تناسب اندام تو</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
+  <div class="app-shell">
 
-    <header class="header">
-        <h1>FitMind</h1>
-        <button id="themeToggle" class="theme-toggle">🌙</button>
-    </header>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="dashboard">
+        <span class="brand-icon">F</span>
+        <span>Fit<span>Mind</span><small>FITNESS COMPANION</small></span>
+      </a>
 
-    <main class="container">
+      <div class="sidebar-label">منوی اصلی</div>
+      <nav class="navigation">
+        <button class="nav-link active" data-page="dashboard"><span>⌂</span> داشبورد</button>
+        <button class="nav-link" data-page="body"><span>◉</span> وضعیت بدن</button>
+        <button class="nav-link" data-page="workout"><span>✦</span> تمرین‌ها</button>
+        <button class="nav-link" data-page="nutrition"><span>◈</span> تغذیه</button>
+        <button class="nav-link" data-page="water"><span>◌</span> آب و عادت‌ها</button>
+        <button class="nav-link" data-page="reports"><span>▥</span> گزارش پیشرفت</button>
+      </nav>
 
-        <section class="hero">
-            <h2>سلامتی خودت رو بهتر بشناس!</h2>
-            <p>شاخص توده بدنی خودت رو محاسبه کن و گزارش شخصی دریافت کن.</p>
-        </section>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-icon">✧</span>
+          <strong>هر روز یک قدم جلوتر</strong>
+          <p>پیشرفت‌های کوچک، نتایج بزرگ می‌سازند.</p>
+        </div>
+        <button class="nav-link" id="themeToggle"><span>◐</span> تغییر تم</button>
+      </div>
+    </aside>
 
-        <section class="calculator">
-            <h2>محاسبه شاخص توده بدنی</h2>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="باز کردن منو">☰</button>
+        <div class="breadcrumb">
+          <span>FitMind</span><b>/</b><strong id="pageTitle">داشبورد</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <div class="user-avatar">A</div>
+        </div>
+      </header>
 
-            <label for="height">قد (سانتی‌متر)</label>
-            <input id="height" type="number" placeholder="مثلاً ۱۸۵">
+      <div class="page-container">
 
-            <label for="weight">وزن (کیلوگرم)</label>
-            <input id="weight" type="number" placeholder="مثلاً ۷۰">
-
-            <button id="calculate">محاسبه BMI</button>
-
-            <div id="result" class="result" style="display:none;">
-                <h3>نتیجه محاسبه</h3>
-                <div id="bmiValue" class="bmi-value"></div>
-                <h3 id="bmiStatus"></h3>
-                <p id="bmiMessage"></p>
-
-                <div class="scale">
-                    <div class="scale-marker" id="scaleMarker"></div>
-                </div>
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="welcome-banner">
+            <div class="banner-content">
+              <span class="eyebrow">YOUR PERSONAL FITNESS SPACE</span>
+              <h1>سلام! به <span>FitMind</span> خوش اومدی.</h1>
+              <p>امروز بهترین فرصت برای نزدیک‌تر شدن به هدفته.</p>
+              <button class="primary-btn" data-go="workout">شروع فعالیت <span>←</span></button>
             </div>
-        </section>
 
-        <section class="questionnaire-section">
-            <h2>تحلیل هوشمند سبک زندگی</h2>
-            <p>با پاسخ به چند سؤال، پیشنهادهای متناسب با هدفت دریافت کن.</p>
-
-            <button id="startQuestionnaire" class="primary-button">
-                ✨ شروع تحلیل هوشمند
-            </button>
-
-            <div id="questionnaire" style="display:none;">
-                <div class="progress-info">
-                    <span id="questionNumber"></span>
-                    <span id="progressPercent"></span>
-                </div>
-
-                <div class="progress-bar">
-                    <div id="progressFill"></div>
-                </div>
-
-                <div id="questionContent"></div>
-
-                <div class="question-navigation">
-                    <button id="previousQuestion">قبلی</button>
-                    <button id="nextQuestion">سؤال بعدی</button>
-                </div>
+            <div class="banner-art fitness-art" aria-hidden="true">
+              <div class="art-orbit orbit-one"></div>
+              <div class="art-orbit orbit-two"></div>
+              <div class="art-glow"></div>
+              <div class="fitness-figure">
+                <span class="figure-head"></span>
+                <span class="figure-body"></span>
+                <span class="figure-arm arm-left"></span>
+                <span class="figure-arm arm-right"></span>
+                <span class="figure-leg leg-left"></span>
+                <span class="figure-leg leg-right"></span>
+              </div>
+              <span class="floating-tag tag-one">💪</span>
+              <span class="floating-tag tag-two">⚡</span>
+              <span class="floating-tag tag-three">✦</span>
+              <div class="art-ring"></div>
             </div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="eyebrow">YOUR OVERVIEW</span><h2>نمای کلی امروز</h2></div>
+            <span class="live-pill"><i></i> اطلاعات شخصی تو</span>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon purple">◉</div><span>آخرین شاخص BMI</span>
+              <strong id="dashBMI">—</strong><small id="dashBMIStatus">هنوز ثبت نشده</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon teal">⚖</div><span>آخرین وزن ثبت‌شده</span>
+              <strong><b id="dashWeight">—</b> <small>کیلوگرم</small></strong><small>آخرین اندازه‌گیری</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon orange">✦</div><span>تمرین‌های انجام‌شده</span>
+              <strong id="dashWorkouts">۰</strong><small>جلسه ثبت‌شده</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue">◌</div><span>آب مصرفی امروز</span>
+              <strong><b id="dashWater">۰</b> <small>لیوان</small></strong><small>هدف روزانه: ۸ لیوان</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>دسترسی سریع</h3></div></div>
+              <div class="quick-grid">
+                <button class="quick-item" data-go="body"><span class="quick-icon purple">◉</span><b>محاسبه BMI</b><small>بررسی شاخص توده بدنی</small></button>
+                <button class="quick-item" data-go="workout"><span class="quick-icon orange">✦</span><b>برنامه تمرین</b><small>فعالیت و ورزش روزانه</small></button>
+                <button class="quick-item" data-go="nutrition"><span class="quick-icon teal">◈</span><b>ثبت تغذیه</b><small>مدیریت وعده‌های غذایی</small></button>
+                <button class="quick-item" data-go="water"><span class="quick-icon blue">◌</span><b>ثبت آب</b><small>پیگیری آب مصرفی</small></button>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading"><div><span class="eyebrow">DAILY GOAL</span><h3>هدف روزانه آب</h3></div><span class="panel-symbol">◌</span></div>
+              <div class="water-summary">
+                <div class="water-circle" id="dashWaterCircle"><div><strong id="dashWaterPercent">۰٪</strong><small>تکمیل‌شده</small></div></div>
+                <div><strong id="dashWaterText">۰ از ۸ لیوان</strong><p>با نوشیدن آب کافی، مراقب بدنت باش.</p><button class="text-btn" data-go="water">ثبت آب بیشتر ←</button></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">GET STARTED</span><h3>از کجا شروع کنیم؟</h3></div></div>
+            <div class="getting-started">
+              <div><span>01</span><b>اطلاعات بدنت رو ثبت کن</b><p>قد و وزن خودت رو وارد کن.</p></div>
+              <div><span>02</span><b>هدف تناسب اندامت رو مشخص کن</b><p>مسیر موردنظرت رو انتخاب کن.</p></div>
+              <div><span>03</span><b>پیشرفتت رو دنبال کن</b><p>فعالیت‌ها و تغییراتت رو ثبت کن.</p></div>
+            </div>
+          </article>
         </section>
 
-        <section class="history">
-            <h2>تاریخچه محاسبات</h2>
-            <div id="historyList"></div>
-            <button id="clearHistory" class="secondary-button">
-                پاک کردن تاریخچه
-            </button>
+        <!-- BODY -->
+        <section class="page" id="page-body">
+          <div class="page-intro"><span class="eyebrow">BODY ANALYSIS</span><h1>وضعیت بدن</h1><p>اطلاعات بدنت رو وارد کن و شاخص توده بدنی رو محاسبه کن.</p></div>
+          <div class="content-grid">
+            <article class="panel">
+              <h3>محاسبه شاخص توده بدنی</h3>
+              <form id="bmiForm" class="app-form">
+                <label for="weight">وزن (کیلوگرم)</label><input id="weight" type="number" min="1" max="500" step="0.1" placeholder="مثلاً ۷۰" required>
+                <label for="height">قد (سانتی‌متر)</label><input id="height" type="number" min="50" max="260" step="0.1" placeholder="مثلاً ۱۷۵" required>
+                <button class="primary-btn" type="submit">محاسبه BMI</button>
+              </form>
+            </article>
+            <article class="panel result-panel">
+              <span class="eyebrow">YOUR RESULT</span><h3>نتیجه محاسبه</h3>
+              <div class="bmi-result"><strong id="bmiValue">—</strong><span id="bmiStatus">منتظر اطلاعات تو</span><p id="bmiMessage">برای مشاهده نتیجه، قد و وزنت رو وارد کن.</p></div>
+              <div class="bmi-scale"><div></div><div></div><div></div><div></div></div>
+              <div class="scale-labels"><span>کمبود وزن</span><span>طبیعی</span><span>اضافه وزن</span><span>چاقی</span></div>
+            </article>
+          </div>
+          <article class="panel">
+            <div class="panel-heading"><h3>تاریخچه اندازه‌گیری وزن</h3><span class="muted">آخرین ۳۰ ثبت</span></div>
+            <form id="weightForm" class="inline-form"><input id="weightLog" type="number" min="1" max="500" step="0.1" placeholder="وزن امروز (کیلوگرم)" required><button class="primary-btn">ثبت وزن</button></form>
+            <div id="weightHistory" class="history-list"><p class="empty-state">هنوز وزنی ثبت نکردی.</p></div>
+          </article>
+          <p class="disclaimer">BMI یک شاخص غربالگری عمومی است و به‌تنهایی تشخیص پزشکی یا ارزیابی کامل ترکیب بدن محسوب نمی‌شود.</p>
         </section>
 
+        <!-- WORKOUT -->
+        <section class="page" id="page-workout">
+          <div class="page-intro"><span class="eyebrow">TRAINING CENTER</span><h1>تمرین‌های تو</h1><p>فعالیت‌هایت را ثبت کن و روند ورزشی خودت را بساز.</p></div>
+          <div class="stats-grid compact-stats">
+            <article class="stat-card"><div class="stat-icon purple">✦</div><span>کل جلسات</span><strong id="workoutTotal">۰</strong></article>
+            <article class="stat-card"><div class="stat-icon teal">◷</div><span>مجموع زمان تمرین</span><strong><b id="workoutMinutes">۰</b> <small>دقیقه</small></strong></article>
+          </div>
+          <div class="content-grid">
+            <article class="panel">
+              <h3>ثبت جلسه تمرینی</h3>
+              <form id="workoutForm" class="app-form">
+                <label for="workoutName">نوع تمرین</label>
+                <select id="workoutName" required><option value="">انتخاب کن</option><option>تمرین قدرتی</option><option>تمرین هوازی</option><option>تمرین انعطاف‌پذیری</option><option>پیاده‌روی</option><option>دویدن</option><option>تمرین شکم</option><option>تمرین بالاتنه</option><option>تمرین پایین‌تنه</option><option>سایر</option></select>
+                <label for="workoutDuration">مدت تمرین (دقیقه)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="مثلاً ۴۵" required>
+                <label for="workoutNote">یادداشت (اختیاری)</label><textarea id="workoutNote" rows="3" placeholder="مثلاً ۳ ست شنا..."></textarea>
+                <button class="primary-btn">ثبت تمرین</button>
+              </form>
+            </article>
+            <article class="panel workout-visual-panel">
+              <h3>پیشنهاد فعالیت</h3>
+              <div class="workout-illustration" aria-hidden="true">
+                <div class="workout-sun"></div>
+                <div class="workout-person">
+                  <span class="person-head"></span>
+                  <span class="person-body"></span>
+                  <span class="person-arm"></span>
+                  <span class="person-leg"></span>
+                </div>
+                <span class="workout-star star-a">✦</span>
+                <span class="workout-star star-b">✧</span>
+              </div>
+              <div class="suggestion-card"><span>✦</span><b>تمرین با وزن بدن</b><p>شنا، اسکوات، پلانک و لانج از حرکات پایه برای شروع تمرین در خانه هستند.</p></div>
+              <div class="suggestion-card"><span>◷</span><b>استراحت و ریکاوری</b><p>بین جلسات تمرین سنگین، فرصت کافی برای ریکاوری در نظر بگیر.</p></div>
+            </article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>تاریخچه تمرین‌ها</h3></div><div id="workoutHistory" class="history-list"><p class="empty-state">هنوز تمرینی ثبت نکردی.</p></div></article>
+        </section>
+
+        <!-- NUTRITION -->
+        <section class="page" id="page-nutrition">
+          <div class="page-intro"><span class="eyebrow">NUTRITION TRACKER</span><h1>تغذیه و کالری</h1><p>وعده‌های غذایی خودت رو ثبت کن و دریافت روزانه‌ات رو دنبال کن.</p></div>
+          <div class="stats-grid compact-stats">
+            <article class="stat-card"><div class="stat-icon orange">◈</div><span>کالری ثبت‌شده امروز</span><strong><b id="calorieTotal">۰</b> <small>kcal</small></strong></article>
+            <article class="stat-card"><div class="stat-icon teal">▤</div><span>تعداد وعده‌ها</span><strong id="mealTotal">۰</strong></article>
+          </div>
+          <div class="content-grid">
+            <article class="panel">
+              <h3>ثبت وعده غذایی</h3>
+              <form id="mealForm" class="app-form">
+                <label for="mealName">نام غذا</label><input id="mealName" type="text" maxlength="70" placeholder="مثلاً برنج و مرغ" required>
+                <label for="mealType">نوع وعده</label><select id="mealType"><option>صبحانه</option><option>ناهار</option><option>شام</option><option>میان‌وعده</option></select>
+                <label for="mealCalories">کالری تخمینی (کیلوکالری)</label><input id="mealCalories" type="number" min="0" max="10000" placeholder="مثلاً ۵۰۰" required>
+                <button class="primary-btn">ثبت وعده</button>
+              </form>
+            </article>
+            <article class="panel"><h3>درباره کالری</h3><div class="suggestion-card"><span>◈</span><b>کالری دریافتی</b><p>انرژی تقریبی غذاهایی که در طول روز مصرف می‌کنی.</p></div><div class="suggestion-card"><span>✧</span><b>تعادل غذایی</b><p>تنوع غذایی و دریافت پروتئین، کربوهیدرات و چربی متعادل اهمیت دارد.</p></div></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>وعده‌های امروز</h3><button class="text-btn" id="clearMeals">پاک کردن امروز</button></div><div id="mealHistory" class="history-list"><p class="empty-state">هنوز وعده‌ای ثبت نکردی.</p></div></article>
+          <p class="disclaimer">مقادیر کالری ثبت‌شده تخمینی‌اند و جایگزین ارزیابی تخصصی تغذیه نیستند.</p>
+        </section>
+
+        <!-- WATER -->
+        <section class="page" id="page-water">
+          <div class="page-intro"><span class="eyebrow">DAILY HABITS</span><h1>آب و عادت‌ها</h1><p>مصرف آب روزانه‌ات رو ثبت کن و به هدف روزانه نزدیک شو.</p></div>
+          <div class="content-grid">
+            <article class="panel water-panel">
+              <span class="eyebrow">DAILY WATER GOAL</span><h3>هدف امروز: ۸ لیوان</h3>
+              <div class="water-circle large" id="waterCircle"><div><strong id="waterPercent">۰٪</strong><small>از هدف روزانه</small></div></div>
+              <strong class="water-count" id="waterCount">۰ از ۸ لیوان</strong>
+              <div class="water-actions"><button class="primary-btn" id="addWater">+ یک لیوان آب</button><button class="secondary-btn" id="removeWater">− حذف یک لیوان</button></div>
+            </article>
+            <article class="panel"><h3>چرا ثبت آب مهم است؟</h3><div class="suggestion-card"><span>◌</span><b>یادآوری نوشیدن آب</b><p>در طول روز به‌طور منظم آب بنوش و فقط منتظر تشنگی شدید نمان.</p></div><div class="suggestion-card"><span>✧</span><b>هدف قابل تنظیم</b><p>نیاز به آب با فعالیت، آب‌وهوا و شرایط بدنی تغییر می‌کند؛ ۸ لیوان صرفاً هدف پیش‌فرض برنامه است.</p></div></article>
+          </div>
+          <article class="panel"><h3>تاریخچه مصرف آب</h3><div id="waterHistory" class="history-list"></div></article>
+        </section>
+
+        <!-- REPORTS -->
+        <section class="page" id="page-reports">
+          <div class="page-intro"><span class="eyebrow">YOUR PROGRESS</span><h1>گزارش پیشرفت</h1><p>نگاهی به فعالیت‌ها و تغییرات ثبت‌شده خودت داشته باش.</p></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-icon purple">⚖</div><span>تعداد ثبت وزن</span><strong id="reportWeights">۰</strong></article>
+            <article class="stat-card"><div class="stat-icon teal">✦</div><span>جلسات تمرینی</span><strong id="reportWorkouts">۰</strong></article>
+            <article class="stat-card"><div class="stat-icon orange">◈</div><span>وعده‌های غذایی</span><strong id="reportMeals">۰</strong></article>
+            <article class="stat-card"><div class="stat-icon blue">◌</div><span>روزهای ثبت آب</span><strong id="reportWaterDays">۰</strong></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>روند تغییر وزن</h3><span class="muted">بر اساس ثبت‌های تو</span></div><div id="weightChart" class="chart-area"><p class="empty-state">برای نمایش نمودار، ابتدا وزن ثبت کن.</p></div></article>
+          <article class="panel"><h3>گزارش کلی</h3><div id="reportSummary" class="report-summary"></div></article>
+        </section>
+
+        <footer class="app-footer">
+          <div class="footer-brand">FitMind<span>®</span></div>
+          <p>مسیر سلامتی، با قدم‌های کوچک ساخته می‌شود.</p>
+          <div class="footer-credit">Designed & Developed by <strong>AMIR</strong></div>
+          <small>© <span id="year"></span> FitMind. All rights reserved.</small>
+        </footer>
+      </div>
     </main>
+  </div>
 
-    <footer>
-        <p>FitMind | ابزار آموزشی سلامت و تناسب اندام</p>
-        <p>اطلاعات این سایت جایگزین مشاوره پزشکی نیست.</p>
-    </footer>
-
-    <script src="script.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
 </body>
 </html>
