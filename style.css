@@ -1,0 +1,467 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #6758e8;
+    --secondary: #8e79f7;
+    --background: #f3f4fc;
+    --surface: #ffffff;
+    --text: #25243a;
+    --muted: #77768d;
+    --border: #e7e5f2;
+    --shadow: 0 12px 35px rgba(44, 35, 100, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    transition: 0.25s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 8%;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.header h1 {
+    color: var(--primary);
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.theme-toggle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    background: var(--background);
+}
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: 40px auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+    padding: 35px 20px;
+    background: linear-gradient(135deg, #6758e8, #a18af9);
+    color: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+}
+
+.hero h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    opacity: 0.9;
+}
+
+.calculator,
+.questionnaire-section,
+.history {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.calculator h2,
+.questionnaire-section h2,
+.history h2 {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.calculator label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 600;
+}
+
+.calculator input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.calculator input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(103, 88, 232, 0.12);
+}
+
+#calculate,
+.primary-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.result {
+    text-align: center;
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 16px;
+    background: var(--background);
+}
+
+.bmi-value {
+    font-size: 45px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 10px;
+}
+
+#bmiStatus {
+    margin: 8px;
+}
+
+#bmiMessage {
+    color: var(--muted);
+}
+
+.scale {
+    height: 12px;
+    border-radius: 20px;
+    margin-top: 30px;
+    position: relative;
+    background: linear-gradient(
+        to left,
+        #4da6ff 0%,
+        #4da6ff 46.25%,
+        #35bd83 46.25%,
+        #35bd83 62.5%,
+        #ffb84d 62.5%,
+        #ffb84d 75%,
+        #ef6262 75%,
+        #ef6262 100%
+    );
+}
+
+.scale-marker {
+    position: absolute;
+    top: -8px;
+    right: 0;
+    width: 5px;
+    height: 28px;
+    border-radius: 5px;
+    background: var(--text);
+}
+
+.questionnaire-section > p {
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+#questionnaire {
+    margin-top: 25px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.progress-bar {
+    height: 9px;
+    background: var(--background);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+#progressFill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 20px;
+    transition: width 0.3s;
+}
+
+#questionContent h3 {
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+.question-options {
+    display: grid;
+    gap: 12px;
+}
+
+.question-option {
+    text-align: right;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 15px;
+}
+
+.question-option:hover,
+.question-option.selected {
+    background: rgba(103, 88, 232, 0.1);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.question-navigation {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.question-navigation button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+}
+
+#previousQuestion {
+    background: #85839a;
+}
+
+.history-item {
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid var(--border);
+    background: var(--background);
+    border-radius: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.secondary-button {
+    background: #e75c68;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.analysis-card,
+.bmi-chart {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin: 18px 0;
+}
+
+.analysis-card h3,
+.bmi-chart h3 {
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.analysis-card p {
+    line-height: 2;
+    margin: 8px 0;
+}
+
+.bmi-chart-number {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    margin: 20px;
+}
+
+.bmi-chart-bar {
+    display: flex;
+    height: 17px;
+    width: 100%;
+    border-radius: 20px;
+    overflow: visible;
+    position: relative;
+    direction: ltr;
+    margin: 30px 0 15px;
+    background: #ddd;
+}
+
+.bmi-segment {
+    height: 100%;
+}
+
+.bmi-segment.under {
+    width: 46.25%;
+    background: #4da6ff;
+}
+
+.bmi-segment.normal {
+    width: 16.25%;
+    background: #35bd83;
+}
+
+.bmi-segment.overweight {
+    width: 12.5%;
+    background: #ffb84d;
+}
+
+.bmi-segment.obese {
+    width: 25%;
+    background: #ef6262;
+    border-radius: 0 20px 20px 0;
+}
+
+.bmi-chart-marker {
+    position: absolute;
+    top: -9px;
+    width: 5px;
+    height: 35px;
+    background: var(--text);
+    border-radius: 5px;
+    transform: translateX(50%);
+}
+
+.bmi-chart-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 10px;
+    flex-wrap: wrap;
+}
+
+.bmi-chart p {
+    line-height: 2;
+    margin-top: 20px;
+}
+
+.analysis-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 2;
+    margin: 20px 0;
+}
+
+.analysis-result {
+    animation: appear 0.5s ease;
+}
+
+.analysis-result button {
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: white;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* حالت تاریک */
+
+body.dark-mode {
+    --background: #171626;
+    --surface: #242237;
+    --text: #f4f2ff;
+    --muted: #b2aec7;
+    --border: #39364e;
+    --shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .question-option {
+    background: #2b2940;
+}
+
+body.dark-mode .question-option.selected {
+    background: rgba(140, 120, 255, 0.18);
+}
+
+/* نمایش در موبایل */
+
+@media (max-width: 600px) {
+    .container {
+        width: 94%;
+        margin: 22px auto;
+    }
+
+    .header {
+        padding: 15px 5%;
+    }
+
+    .hero {
+        padding: 25px 15px;
+    }
+
+    .hero h2 {
+        font-size: 21px;
+    }
+
+    .calculator,
+    .questionnaire-section,
+    .history {
+        padding: 20px;
+    }
+
+    .bmi-chart-labels {
+        font-size: 9px;
+    }
+}
