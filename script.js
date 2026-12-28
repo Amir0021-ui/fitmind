@@ -1,715 +1,737 @@
 
-// =====================================
-// 1. محاسبه BMI
-// =====================================
+"use strict";
 
-const weightInput = document.getElementById("weight");
-const heightInput = document.getElementById("height");
-const calculateButton = document.getElementById("calculate");
+/* =========================================
+   FITMIND APPLICATION
+========================================= */
 
-const resultBox = document.getElementById("result");
-const bmiValue = document.getElementById("bmiValue");
-const bmiStatus = document.getElementById("bmiStatus");
-const bmiMessage = document.getElementById("bmiMessage");
-const scaleMarker = document.getElementById("scaleMarker");
+const $ = (id) => document.getElementById(id);
 
-function calculateBMI() {
-    const weight = Number(weightInput.value);
-    const height = Number(heightInput.value);
+const STORAGE_KEY = "fitmindPremiumData";
 
-    if (!weight || !height || weight <= 0 || height <= 0) {
-        return null;
-    }
+const defaultData = {
+  weights: [],
+  workouts: [],
+  meals: [],
+  water: {},
+  bmi: null,
+  theme: "light"
+};
 
-    const heightInMeters = height / 100;
-    const bmi = weight / (heightInMeters * heightInMeters);
+let data = loadData();
+let toastTimer;
 
-    return {
-        weight,
-        height,
-        bmi: Number(bmi.toFixed(1))
-    };
-}
-
-function getBMIStatus(bmi) {
-    if (bmi < 18.5) {
-        return {
-            status: "کمبود وزن",
-            message: "BMI تو پایین‌تر از محدوده معمول بزرگسالان است."
-        };
-    }
-
-    if (bmi < 25) {
-        return {
-            status: "محدوده طبیعی",
-            message: "BMI تو در محدوده معمول بزرگسالان قرار دارد."
-        };
-    }
-
-    if (bmi < 30) {
-        return {
-            status: "اضافه وزن",
-            message: "BMI تو بالاتر از محدوده معمول بزرگسالان است."
-        };
-    }
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
     return {
-        status: "چاقی",
-        message: "BMI تو در محدوده چاقی بزرگسالان قرار دارد."
+      ...defaultData,
+      ...(saved || {}),
+      weights: Array.isArray(saved?.weights) ? saved.weights : [],
+      workouts: Array.isArray(saved?.workouts) ? saved.workouts : [],
+      meals: Array.isArray(saved?.meals) ? saved.meals : [],
+      water: saved?.water && typeof saved.water === "object" ? saved.water : {}
     };
+  } catch {
+    return { ...defaultData };
+  }
 }
 
-function updateMarker(bmi) {
-    if (!scaleMarker) return;
-
-    const position = Math.max(0, Math.min(100, (bmi / 40) * 100));
-    scaleMarker.style.right = position + "%";
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.error("Could not save FitMind data:", error);
+    showToast("ذخیره اطلاعات انجام نشد.");
+  }
 }
 
-calculateButton.addEventListener("click", () => {
-    const data = calculateBMI();
+function todayKey() {
+  const d = new Date();
 
-    if (!data) {
-        alert("لطفاً قد و وزن معتبر وارد کن.");
-        return;
-    }
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
-    const status = getBMIStatus(data.bmi);
+function todayItems(items) {
+  return items.filter(item => item.date === todayKey());
+}
 
-    bmiValue.textContent = data.bmi;
-    bmiStatus.textContent = status.status;
-    bmiMessage.textContent = status.message;
+function faNumber(number) {
+  return Number(number).toLocaleString("fa-IR");
+}
 
-    resultBox.style.display = "block";
+function dateText(date) {
+  return new Date(date + "T12:00:00").toLocaleDateString("fa-IR");
+}
 
-    updateMarker(data.bmi);
+function createId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
 
-    saveHistory(data);
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function showToast(message) {
+  const toast = $("toast");
+
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
+function safeText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+const pageNames = {
+  dashboard: "داشبورد",
+  body: "وضعیت بدن",
+  workout: "تمرین‌ها",
+  nutrition: "تغذیه",
+  water: "آب و عادت‌ها",
+  reports: "گزارش پیشرفت"
+};
+
+function showPage(name) {
+  if (!pageNames[name]) return;
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const targetPage = $("page-" + name);
+
+  if (!targetPage) return;
+
+  targetPage.classList.add("active");
+
+  document.querySelectorAll(".nav-link[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
+
+  $("pageTitle").textContent = pageNames[name];
+  $("sidebar").classList.remove("open");
+
+  if (name === "reports") renderReports();
+  if (name === "body") renderWeights();
+  if (name === "workout") renderWorkouts();
+  if (name === "nutrition") renderMeals();
+  if (name === "water") renderWater();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", event => {
+    if (button.tagName === "A") event.preventDefault();
+
+    showPage(button.dataset.page);
+  });
 });
 
-[weightInput, heightInput].forEach(input => {
-    input.addEventListener("input", () => {
-        resultBox.style.display = "none";
-    });
-
-    input.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            calculateButton.click();
-        }
-    });
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.go);
+  });
 });
 
-
-// =====================================
-// 2. حالت تاریک و روشن
-// =====================================
-
-const themeToggle = document.getElementById("themeToggle");
-
-themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark-mode");
-
-    const isDark = document.body.classList.contains("dark-mode");
-
-    themeToggle.textContent = isDark ? "☀️" : "🌙";
+$("mobileMenu").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
 });
 
+document.addEventListener("click", event => {
+  if (
+    window.innerWidth <= 760 &&
+    $("sidebar").classList.contains("open") &&
+    !$("sidebar").contains(event.target) &&
+    !$("mobileMenu").contains(event.target)
+  ) {
+    $("sidebar").classList.remove("open");
+  }
+});
 
-// =====================================
-// 3. تاریخچه محاسبات و نمودار
-// =====================================
+/* =========================================
+   THEME
+========================================= */
 
-const historyList = document.getElementById("historyList");
-const clearHistoryButton = document.getElementById("clearHistory");
+function applyTheme() {
+  document.body.classList.toggle("dark", data.theme === "dark");
 
-let historyData = [];
-
-try {
-    historyData = JSON.parse(localStorage.getItem("bmiHistory")) || [];
-} catch {
-    historyData = [];
+  $("themeToggle").innerHTML =
+    data.theme === "dark"
+      ? "<span>☀</span> تم روشن"
+      : "<span>◐</span> تم تاریک";
 }
 
-function saveHistory(data) {
-    historyData.unshift({
-        weight: data.weight,
-        height: data.height,
-        bmi: data.bmi,
-        date: new Date().toLocaleDateString("fa-IR")
+$("themeToggle").addEventListener("click", () => {
+  data.theme = data.theme === "dark" ? "light" : "dark";
+
+  saveData();
+  applyTheme();
+});
+
+/* =========================================
+   BMI CALCULATOR
+========================================= */
+
+function bmiStatus(bmi) {
+  if (bmi < 18.5) {
+    return [
+      "کمبود وزن",
+      "شاخص BMI تو پایین‌تر از محدوده مرجع بزرگسالان است."
+    ];
+  }
+
+  if (bmi < 25) {
+    return [
+      "محدوده طبیعی",
+      "شاخص BMI تو در محدوده مرجع بزرگسالان قرار دارد."
+    ];
+  }
+
+  if (bmi < 30) {
+    return [
+      "اضافه وزن",
+      "شاخص BMI تو بالاتر از محدوده مرجع بزرگسالان است."
+    ];
+  }
+
+  return [
+    "چاقی",
+    "شاخص BMI تو در محدوده چاقی قرار می‌گیرد."
+  ];
+}
+
+$("bmiForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const weight = Number($("weight").value);
+  const height = Number($("height").value) / 100;
+
+  if (
+    !Number.isFinite(weight) ||
+    !Number.isFinite(height) ||
+    weight <= 0 ||
+    height <= 0 ||
+    height > 2.6 ||
+    weight > 500
+  ) {
+    showToast("لطفاً قد و وزن معتبر وارد کن.");
+    return;
+  }
+
+  const bmi = weight / (height * height);
+  const [status, message] = bmiStatus(bmi);
+
+  data.bmi = {
+    value: Number(bmi.toFixed(1)),
+    status,
+    weight,
+    height: Number((height * 100).toFixed(1)),
+    date: todayKey()
+  };
+
+  saveData();
+
+  $("bmiValue").textContent = faNumber(bmi.toFixed(1));
+  $("bmiStatus").textContent = status;
+  $("bmiMessage").textContent = message;
+
+  if (!$("weightLog").value) {
+    $("weightLog").value = weight;
+  }
+
+  addWeight(weight, false);
+
+  updateDashboard();
+
+  showToast("محاسبه BMI انجام شد.");
+});
+
+/* =========================================
+   WEIGHT LOG
+========================================= */
+
+$("weightForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const weight = Number($("weightLog").value);
+
+  if (!Number.isFinite(weight) || weight <= 0 || weight > 500) {
+    showToast("وزن واردشده معتبر نیست.");
+    return;
+  }
+
+  addWeight(weight, true);
+  $("weightLog").value = "";
+});
+
+function addWeight(weight, notify = true) {
+  data.weights.push({
+    id: createId(),
+    value: weight,
+    date: todayKey()
+  });
+
+  data.weights = data.weights.slice(-30);
+
+  saveData();
+  renderWeights();
+  updateDashboard();
+
+  if (notify) {
+    showToast("وزن با موفقیت ثبت شد.");
+  }
+}
+
+function renderWeights() {
+  const list = $("weightHistory");
+
+  if (!data.weights.length) {
+    list.innerHTML = '<p class="empty-state">هنوز وزنی ثبت نکردی.</p>';
+    return;
+  }
+
+  list.innerHTML = [...data.weights].reverse().map(item => `
+    <div class="history-row">
+      <div>
+        <b>${faNumber(item.value)} کیلوگرم</b>
+        <small>${dateText(item.date)}</small>
+      </div>
+      <button class="delete-btn" data-delete-weight="${safeText(item.id)}">حذف</button>
+    </div>
+  `).join("");
+
+  list.querySelectorAll("[data-delete-weight]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.weights = data.weights.filter(
+        item => item.id !== button.dataset.deleteWeight
+      );
+
+      saveData();
+      renderWeights();
+      updateDashboard();
+      renderReports();
+
+      showToast("اندازه‌گیری حذف شد.");
     });
-
-    historyData = historyData.slice(0, 10);
-
-    localStorage.setItem("bmiHistory", JSON.stringify(historyData));
-
-    renderHistory();
+  });
 }
 
-// ساخت نمودار تغییرات BMI
+/* =========================================
+   WORKOUTS
+========================================= */
 
-function createBMIChart() {
-    if (historyData.length < 2) {
+$("workoutForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("workoutName").value;
+  const duration = Number($("workoutDuration").value);
+  const note = $("workoutNote").value.trim();
+
+  if (
+    !name ||
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    duration > 600
+  ) {
+    showToast("اطلاعات تمرین را بررسی کن.");
+    return;
+  }
+
+  data.workouts.push({
+    id: createId(),
+    name,
+    duration,
+    note,
+    date: todayKey()
+  });
+
+  saveData();
+
+  $("workoutForm").reset();
+
+  renderWorkouts();
+  updateDashboard();
+  renderReports();
+
+  showToast("تمرین ثبت شد. آفرین!");
+});
+
+function renderWorkouts() {
+  const list = $("workoutHistory");
+
+  $("workoutTotal").textContent = faNumber(data.workouts.length);
+
+  $("workoutMinutes").textContent = faNumber(
+    data.workouts.reduce((sum, item) => sum + item.duration, 0)
+  );
+
+  if (!data.workouts.length) {
+    list.innerHTML = '<p class="empty-state">هنوز تمرینی ثبت نکردی.</p>';
+    return;
+  }
+
+  list.innerHTML = [...data.workouts].reverse().map(item => `
+    <div class="history-row">
+      <div>
+        <b>${safeText(item.name)}</b>
+        <small>${dateText(item.date)} · ${faNumber(item.duration)} دقیقه</small>
+        ${item.note ? `<small>${safeText(item.note)}</small>` : ""}
+      </div>
+      <button class="delete-btn" data-delete-workout="${safeText(item.id)}">حذف</button>
+    </div>
+  `).join("");
+
+  list.querySelectorAll("[data-delete-workout]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.workouts = data.workouts.filter(
+        item => item.id !== button.dataset.deleteWorkout
+      );
+
+      saveData();
+
+      renderWorkouts();
+      updateDashboard();
+      renderReports();
+
+      showToast("تمرین حذف شد.");
+    });
+  });
+}
+
+/* =========================================
+   NUTRITION
+========================================= */
+
+$("mealForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("mealName").value.trim();
+  const type = $("mealType").value;
+  const calories = Number($("mealCalories").value);
+
+  if (
+    !name ||
+    !Number.isFinite(calories) ||
+    calories < 0 ||
+    calories > 10000
+  ) {
+    showToast("اطلاعات وعده غذایی معتبر نیست.");
+    return;
+  }
+
+  data.meals.push({
+    id: createId(),
+    name,
+    type,
+    calories,
+    date: todayKey()
+  });
+
+  saveData();
+
+  $("mealForm").reset();
+
+  renderMeals();
+  updateDashboard();
+  renderReports();
+
+  showToast("وعده غذایی ثبت شد.");
+});
+
+function renderMeals() {
+  const list = $("mealHistory");
+  const meals = todayItems(data.meals);
+
+  $("calorieTotal").textContent = faNumber(
+    meals.reduce((sum, item) => sum + item.calories, 0)
+  );
+
+  $("mealTotal").textContent = faNumber(meals.length);
+
+  if (!meals.length) {
+    list.innerHTML = '<p class="empty-state">هنوز وعده‌ای ثبت نکردی.</p>';
+    return;
+  }
+
+  list.innerHTML = [...meals].reverse().map(item => `
+    <div class="history-row">
+      <div>
+        <b>${safeText(item.name)}</b>
+        <small>${safeText(item.type)} · ${faNumber(item.calories)} کیلوکالری</small>
+      </div>
+      <button class="delete-btn" data-delete-meal="${safeText(item.id)}">حذف</button>
+    </div>
+  `).join("");
+
+  list.querySelectorAll("[data-delete-meal]").forEach(button => {
+    button.addEventListener("click", () => {
+      data.meals = data.meals.filter(
+        item => item.id !== button.dataset.deleteMeal
+      );
+
+      saveData();
+
+      renderMeals();
+      updateDashboard();
+      renderReports();
+
+      showToast("وعده غذایی حذف شد.");
+    });
+  });
+}
+
+$("clearMeals").addEventListener("click", () => {
+  if (!todayItems(data.meals).length) {
+    showToast("وعده‌ای برای پاک کردن وجود ندارد.");
+    return;
+  }
+
+  if (!confirm("همه وعده‌های امروز پاک شوند؟")) return;
+
+  data.meals = data.meals.filter(
+    item => item.date !== todayKey()
+  );
+
+  saveData();
+
+  renderMeals();
+  updateDashboard();
+  renderReports();
+
+  showToast("وعده‌های امروز پاک شدند.");
+});
+
+/* =========================================
+   WATER TRACKER
+========================================= */
+
+function waterCount() {
+  return Number(data.water[todayKey()] || 0);
+}
+
+function setWater(value) {
+  data.water[todayKey()] = Math.max(0, Math.min(30, value));
+
+  saveData();
+
+  renderWater();
+  updateDashboard();
+  renderReports();
+}
+
+$("addWater").addEventListener("click", () => {
+  if (waterCount() >= 30) {
+    showToast("حداکثر مقدار قابل ثبت ۳۰ لیوان است.");
+    return;
+  }
+
+  setWater(waterCount() + 1);
+  showToast("یک لیوان آب ثبت شد.");
+});
+
+$("removeWater").addEventListener("click", () => {
+  if (waterCount() <= 0) {
+    showToast("مقدار آب نمی‌تواند کمتر از صفر باشد.");
+    return;
+  }
+
+  setWater(waterCount() - 1);
+  showToast("یک لیوان از ثبت امروز کم شد.");
+});
+
+function renderWater() {
+  const count = waterCount();
+  const percent = Math.min(100, Math.round(count / 8 * 100));
+
+  $("waterPercent").textContent = faNumber(percent) + "٪";
+  $("waterCount").textContent = `${faNumber(count)} از ۸ لیوان`;
+
+  $("waterCircle").style.background =
+    `conic-gradient(var(--teal) ${percent}%, #e8edf2 ${percent}%)`;
+
+  const entries = Object.entries(data.water)
+    .sort((a, b) => b[0].localeCompare(a[0]));
+
+  $("waterHistory").innerHTML = entries.length
+    ? entries.map(([date, value]) => `
+        <div class="history-row">
+          <div>
+            <b>${dateText(date)}</b>
+            <small>مصرف آب روزانه</small>
+          </div>
+          <b>${faNumber(value)} لیوان</b>
+        </div>
+      `).join("")
+    : '<p class="empty-state">هنوز مصرف آبی ثبت نشده.</p>';
+}
+
+/* =========================================
+   DASHBOARD
+========================================= */
+
+function updateDashboard() {
+  $("dashBMI").textContent = data.bmi
+    ? faNumber(data.bmi.value)
+    : "—";
+
+  $("dashBMIStatus").textContent = data.bmi
+    ? data.bmi.status
+    : "هنوز ثبت نشده";
+
+  const latestWeight = data.weights[data.weights.length - 1];
+
+  $("dashWeight").textContent = latestWeight
+    ? faNumber(latestWeight.value)
+    : "—";
+
+  $("dashWorkouts").textContent = faNumber(
+    todayItems(data.workouts).length
+  );
+
+  const count = waterCount();
+  const percent = Math.min(100, Math.round(count / 8 * 100));
+
+  $("dashWater").textContent = faNumber(count);
+  $("dashWaterPercent").textContent = faNumber(percent) + "٪";
+  $("dashWaterText").textContent = `${faNumber(count)} از ۸ لیوان`;
+
+  $("dashWaterCircle").style.background =
+    `conic-gradient(var(--teal) ${percent}%, #e8edf2 ${percent}%)`;
+}
+
+/* =========================================
+   REPORTS
+========================================= */
+
+function renderReports() {
+  $("reportWeights").textContent = faNumber(data.weights.length);
+  $("reportWorkouts").textContent = faNumber(data.workouts.length);
+  $("reportMeals").textContent = faNumber(data.meals.length);
+
+  $("reportWaterDays").textContent = faNumber(
+    Object.keys(data.water).filter(date => data.water[date] > 0).length
+  );
+
+  renderWeightChart();
+
+  const workoutMinutes = data.workouts.reduce(
+    (sum, item) => sum + item.duration,
+    0
+  );
+
+  const mealCalories = todayItems(data.meals).reduce(
+    (sum, item) => sum + item.calories,
+    0
+  );
+
+  $("reportSummary").innerHTML = `
+    <p>• تاکنون ${faNumber(data.weights.length)} اندازه‌گیری وزن ثبت کرده‌ای.</p>
+    <p>• ${faNumber(data.workouts.length)} جلسه تمرینی با مجموع ${faNumber(workoutMinutes)} دقیقه ثبت شده است.</p>
+    <p>• امروز ${faNumber(todayItems(data.meals).length)} وعده غذایی با مجموع ${faNumber(mealCalories)} کیلوکالری ثبت کرده‌ای.</p>
+    <p>• ${faNumber(Object.keys(data.water).length)} روز در بخش آب اطلاعات ثبت شده است.</p>
+  `;
+}
+
+function renderWeightChart() {
+  const area = $("weightChart");
+
+  if (!data.weights.length) {
+    area.innerHTML = '<p class="empty-state">برای نمایش نمودار، ابتدا وزن ثبت کن.</p>';
+    return;
+  }
+
+  const items = data.weights.slice(-10);
+  const values = items.map(item => item.value);
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = Math.max(1, max - min);
+
+  area.innerHTML = `
+    <div class="chart-bars">
+      ${items.map(item => {
+        const height = 22 + ((item.value - min) / range) * 90;
+
         return `
-            <div class="history-chart" style="
-                padding:20px;
-                margin-bottom:20px;
-                border-radius:18px;
-                background:var(--background);
-                text-align:center;
-            ">
-                <h3>📈 نمودار تغییرات BMI</h3>
-                <p style="color:var(--muted);margin-top:10px">
-                    برای نمایش نمودار، حداقل دو محاسبه BMI ثبت کن.
-                </p>
-            </div>
+          <div class="chart-column">
+            <b>${faNumber(item.value)}</b>
+            <i style="height:${height}px"></i>
+            <small>${dateText(item.date)}</small>
+          </div>
         `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+function initialize() {
+  $("todayLabel").textContent = new Date().toLocaleDateString("fa-IR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  });
+
+  $("year").textContent = new Date().getFullYear();
+
+  applyTheme();
+
+  renderWeights();
+  renderWorkouts();
+  renderMeals();
+  renderWater();
+  renderReports();
+  updateDashboard();
+
+  if (data.bmi) {
+    $("bmiValue").textContent = faNumber(data.bmi.value);
+    $("bmiStatus").textContent = data.bmi.status;
+    $("bmiMessage").textContent = bmiStatus(data.bmi.value)[1];
+
+    if (data.bmi.weight) {
+      $("weight").value = data.bmi.weight;
     }
 
-    const data = [...historyData].reverse();
+    if (data.bmi.height) {
+      $("height").value = data.bmi.height;
+    }
+  }
+}
 
-    const values = data.map(item => Number(item.bmi));
+initialize();
 
-    const minValue = Math.min(...values);
-    const maxValue = Math.max(...values);
+/* =========================================
+   PROGRESSIVE WEB APP
+========================================= */
 
-    const range = Math.max(maxValue - minValue, 2);
-
-    const lowerLimit = minValue - range * 0.3;
-    const upperLimit = maxValue + range * 0.3;
-
-    const width = 600;
-    const height = 230;
-
-    const left = 45;
-    const right = 575;
-    const top = 25;
-    const bottom = 175;
-
-    const points = data.map((item, index) => {
-        const x = data.length === 1
-            ? (left + right) / 2
-            : left + (index / (data.length - 1)) * (right - left);
-
-        const y = bottom -
-            ((Number(item.bmi) - lowerLimit) /
-            (upperLimit - lowerLimit)) * (bottom - top);
-
-        return {
-            x,
-            y,
-            bmi: item.bmi,
-            date: item.date
-        };
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("Service Worker registration failed:", error);
     });
-
-    const linePoints = points
-        .map(point => `${point.x},${point.y}`)
-        .join(" ");
-
-    const circles = points.map(point => `
-        <circle
-            cx="${point.x}"
-            cy="${point.y}"
-            r="6"
-            fill="#5267ed"
-            stroke="white"
-            stroke-width="3"
-        />
-        <text
-            x="${point.x}"
-            y="${point.y - 14}"
-            text-anchor="middle"
-            font-size="12"
-            font-weight="bold"
-            fill="var(--text)"
-        >${point.bmi}</text>
-    `).join("");
-
-    const dateLabels = points.map((point, index) => {
-        if (
-            index !== 0 &&
-            index !== points.length - 1 &&
-            points.length > 5 &&
-            index % 2 !== 0
-        ) {
-            return "";
-        }
-
-        return `
-            <text
-                x="${point.x}"
-                y="205"
-                text-anchor="middle"
-                font-size="10"
-                fill="var(--muted)"
-            >${point.date}</text>
-        `;
-    }).join("");
-
-    return `
-        <div class="history-chart" style="
-            padding:20px;
-            margin-bottom:22px;
-            border-radius:20px;
-            background:var(--background);
-            border:1px solid var(--border);
-            overflow:hidden;
-        ">
-
-            <h3 style="margin-bottom:5px">
-                📈 روند تغییرات BMI
-            </h3>
-
-            <p style="
-                color:var(--muted);
-                font-size:13px;
-                margin-bottom:15px;
-            ">
-                تغییرات شاخص توده بدنی در محاسبات قبلی
-            </p>
-
-            <div style="width:100%;overflow-x:auto">
-                <svg
-                    viewBox="0 0 ${width} ${height}"
-                    style="width:100%;min-width:300px;display:block"
-                    role="img"
-                    aria-label="نمودار تغییرات BMI"
-                >
-
-                    <line
-                        x1="${left}"
-                        y1="${top}"
-                        x2="${left}"
-                        y2="${bottom}"
-                        stroke="var(--border)"
-                        stroke-width="1"
-                    />
-
-                    <line
-                        x1="${left}"
-                        y1="${bottom}"
-                        x2="${right}"
-                        y2="${bottom}"
-                        stroke="var(--border)"
-                        stroke-width="1"
-                    />
-
-                    <polyline
-                        points="${linePoints}"
-                        fill="none"
-                        stroke="#5267ed"
-                        stroke-width="4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-
-                    ${circles}
-                    ${dateLabels}
-
-                </svg>
-            </div>
-
-            <div style="
-                display:flex;
-                justify-content:center;
-                gap:20px;
-                flex-wrap:wrap;
-                margin-top:12px;
-                font-size:13px;
-                color:var(--muted);
-            ">
-                <span>🔵 BMI ثبت‌شده</span>
-                <span>تعداد محاسبات: ${data.length}</span>
-            </div>
-
-        </div>
-    `;
-}
-
-function renderHistory() {
-    historyList.innerHTML = "";
-
-    if (historyData.length === 0) {
-        historyList.innerHTML = "<p>هنوز محاسبه‌ای ثبت نشده است.</p>";
-        return;
-    }
-
-    historyList.innerHTML = createBMIChart();
-
-    historyData.forEach(item => {
-        const div = document.createElement("div");
-
-        div.className = "history-item";
-
-        div.textContent =
-            `قد: ${item.height} | وزن: ${item.weight} | BMI: ${item.bmi} | ${item.date}`;
-
-        historyList.appendChild(div);
-    });
-}
-
-clearHistoryButton.addEventListener("click", () => {
-    historyData = [];
-
-    localStorage.removeItem("bmiHistory");
-
-    renderHistory();
-});
-
-renderHistory();
-
-
-// =====================================
-// 4. پرسش‌نامه
-// =====================================
-
-const startQuestionnaire = document.getElementById("startQuestionnaire");
-const questionnaire = document.getElementById("questionnaire");
-
-const questionNumber = document.getElementById("questionNumber");
-const progressPercent = document.getElementById("progressPercent");
-const progressFill = document.getElementById("progressFill");
-const questionContent = document.getElementById("questionContent");
-
-const previousQuestion = document.getElementById("previousQuestion");
-const nextQuestion = document.getElementById("nextQuestion");
-
-const questions = [
-    {
-        title: "چند سالته؟",
-        options: ["زیر ۱۸ سال", "۱۸ تا ۲۰ سال", "۲۱ تا ۳۰ سال", "۳۱ تا ۴۰ سال", "بیشتر از ۴۰ سال"]
-    },
-    {
-        title: "جنسیتت چیه؟",
-        options: ["مرد", "زن"]
-    },
-    {
-        title: "میزان فعالیت روزانه‌ات چقدره؟",
-        options: ["کم و بیشتر نشسته", "متوسط", "زیاد و پرتحرک"]
-    },
-    {
-        title: "هدف اصلیت چیه؟",
-        options: ["افزایش وزن", "کاهش وزن", "حفظ وزن فعلی", "عضله‌سازی"]
-    },
-    {
-        title: "چند روز در هفته ورزش می‌کنی؟",
-        options: ["اصلاً ورزش نمی‌کنم", "۱ تا ۲ روز", "۳ تا ۴ روز", "۵ روز یا بیشتر"]
-    },
-    {
-        title: "کیفیت خوابت چطوره؟",
-        options: ["ضعیف", "متوسط", "خوب"]
-    }
-];
-
-let currentQuestion = 0;
-let answers = [];
-
-startQuestionnaire.addEventListener("click", () => {
-    questionnaire.style.display = "block";
-    startQuestionnaire.style.display = "none";
-
-    currentQuestion = 0;
-    answers = [];
-
-    nextQuestion.style.display = "inline-block";
-
-    showQuestion();
-});
-
-function showQuestion() {
-    const question = questions[currentQuestion];
-
-    questionNumber.textContent =
-        `سؤال ${currentQuestion + 1} از ${questions.length}`;
-
-    const progress = ((currentQuestion + 1) / questions.length) * 100;
-
-    progressPercent.textContent = Math.round(progress) + "%";
-    progressFill.style.width = progress + "%";
-
-    questionContent.innerHTML = `
-        <h3>${question.title}</h3>
-
-        <div class="question-options">
-            ${question.options.map((option, index) => `
-                <button
-                    type="button"
-                    class="question-option ${answers[currentQuestion] === option ? "selected" : ""}"
-                    data-option="${index}">
-                    ${option}
-                </button>
-            `).join("")}
-        </div>
-    `;
-
-    document.querySelectorAll(".question-option").forEach(button => {
-        button.addEventListener("click", () => {
-            const index = Number(button.dataset.option);
-
-            answers[currentQuestion] = question.options[index];
-
-            document.querySelectorAll(".question-option").forEach(item => {
-                item.classList.remove("selected");
-            });
-
-            button.classList.add("selected");
-        });
-    });
-
-    previousQuestion.style.display =
-        currentQuestion === 0 ? "none" : "inline-block";
-
-    nextQuestion.textContent =
-        currentQuestion === questions.length - 1
-            ? "مشاهده تحلیل"
-            : "سؤال بعدی";
-}
-
-nextQuestion.addEventListener("click", () => {
-    if (!answers[currentQuestion]) {
-        alert("لطفاً یکی از گزینه‌ها را انتخاب کن.");
-        return;
-    }
-
-    if (currentQuestion < questions.length - 1) {
-        currentQuestion++;
-        showQuestion();
-    } else {
-        showAnalysis();
-    }
-});
-
-previousQuestion.addEventListener("click", () => {
-    if (currentQuestion > 0) {
-        currentQuestion--;
-        showQuestion();
-    }
-});
-
-
-// =====================================
-// 5. تحلیل و نمودار BMI
-// =====================================
-
-function showAnalysis() {
-    const age = answers[0];
-    const gender = answers[1];
-    const activity = answers[2];
-    const goal = answers[3];
-    const exercise = answers[4];
-    const sleep = answers[5];
-
-    const bmiData = calculateBMI();
-
-    let analysis = [];
-    let workout = [];
-    let nutrition = [];
-
-    let bmiStatus = "نامشخص";
-    let bmiDescription = "برای تحلیل BMI قد و وزن وارد کن.";
-
-    if (bmiData) {
-        if (age === "زیر ۱۸ سال" || age === "۱۸ تا ۲۰ سال") {
-            bmiStatus = "نیازمند بررسی سنی";
-
-            bmiDescription =
-                "برای تفسیر دقیق BMI در سنین زیر ۲۰ سال باید سن دقیق و جنسیت در نمودارهای رشد بررسی شود.";
-        } else {
-            const status = getBMIStatus(bmiData.bmi);
-
-            bmiStatus = status.status;
-            bmiDescription = status.message;
-        }
-    }
-
-    if (goal === "عضله‌سازی" || goal === "افزایش وزن") {
-        workout.push("تمرین مقاومتی برای گروه‌های عضلانی مختلف");
-        workout.push("شروع با ۲ تا ۳ جلسه تمرین در هفته");
-        workout.push("افزایش تدریجی سختی تمرین‌ها");
-    } else if (goal === "کاهش وزن") {
-        workout.push("پیاده‌روی منظم");
-        workout.push("تمرین مقاومتی در کنار فعالیت هوازی");
-        workout.push("افزایش تدریجی فعالیت روزانه");
-    } else {
-        workout.push("ترکیبی از تمرین قدرتی و هوازی");
-        workout.push("حفظ فعالیت بدنی منظم");
-    }
-
-    if (exercise === "اصلاً ورزش نمی‌کنم") {
-        workout.push("با جلسات کوتاه و سبک شروع کن.");
-    }
-
-    if (activity === "کم و بیشتر نشسته") {
-        workout.push("در طول روز پیاده‌روی و وقفه‌های حرکتی داشته باش.");
-    }
-
-    if (goal === "افزایش وزن" || goal === "عضله‌سازی") {
-        nutrition.push("وعده‌های غذایی منظم داشته باش.");
-        nutrition.push("منابع پروتئین مانند تخم‌مرغ، لبنیات و حبوبات مصرف کن.");
-        nutrition.push("غذای کافی و متنوع مصرف کن.");
-    } else if (goal === "کاهش وزن") {
-        nutrition.push("مصرف سبزیجات و مواد غذایی پرفیبر را افزایش بده.");
-        nutrition.push("نوشیدنی‌های شیرین را محدود کن.");
-        nutrition.push("از رژیم‌های سخت و حذف وعده‌های غذایی پرهیز کن.");
-    } else {
-        nutrition.push("غذای متنوع و متعادل مصرف کن.");
-        nutrition.push("میوه، سبزیجات و پروتئین کافی داشته باش.");
-    }
-
-    if (sleep === "ضعیف") {
-        analysis.push("بهتر است روی منظم کردن ساعت خواب تمرکز کنی.");
-    } else if (sleep === "متوسط") {
-        analysis.push("سعی کن کیفیت و نظم خوابت را بهتر کنی.");
-    } else {
-        analysis.push("خواب خوب به حفظ انرژی و ریکاوری بدنت کمک می‌کند.");
-    }
-
-    let chartHTML = "";
-
-    if (bmiData) {
-        const marker = Math.max(
-            0,
-            Math.min(100, (bmiData.bmi / 40) * 100)
-        );
-
-        chartHTML = `
-            <div class="bmi-chart">
-
-                <h3>📊 نمودار شاخص توده بدنی</h3>
-
-                <div class="bmi-chart-number">
-                    ${bmiData.bmi}
-                </div>
-
-                <div class="bmi-chart-bar">
-
-                    <div class="bmi-segment under"></div>
-                    <div class="bmi-segment normal"></div>
-                    <div class="bmi-segment overweight"></div>
-                    <div class="bmi-segment obese"></div>
-
-                    <div class="bmi-chart-marker"
-                         style="right:${marker}%"></div>
-
-                </div>
-
-                <div class="bmi-chart-labels">
-                    <span>کمبود وزن</span>
-                    <span>طبیعی</span>
-                    <span>اضافه وزن</span>
-                    <span>چاقی</span>
-                </div>
-
-                <p>${bmiDescription}</p>
-
-            </div>
-        `;
-    }
-
-    questionContent.innerHTML = `
-        <div class="analysis-result">
-
-            <h2>✨ گزارش تحلیل تو</h2>
-
-            <div class="analysis-card">
-
-                <h3>📋 اطلاعات بدنی</h3>
-
-                <p>سن: ${age}</p>
-                <p>جنسیت: ${gender}</p>
-                <p>قد: ${bmiData ? bmiData.height + " سانتی‌متر" : "ثبت نشده"}</p>
-                <p>وزن: ${bmiData ? bmiData.weight + " کیلوگرم" : "ثبت نشده"}</p>
-                <p>وضعیت BMI: ${bmiStatus}</p>
-
-            </div>
-
-            ${chartHTML}
-
-            <div class="analysis-card">
-
-                <h3>🏋️ پیشنهاد تمرینی</h3>
-
-                ${workout.map(item => `<p>✓ ${item}</p>`).join("")}
-
-            </div>
-
-            <div class="analysis-card">
-
-                <h3>🥗 پیشنهاد تغذیه‌ای</h3>
-
-                ${nutrition.map(item => `<p>✓ ${item}</p>`).join("")}
-
-            </div>
-
-            <div class="analysis-card">
-
-                <h3>💤 سبک زندگی</h3>
-
-                ${analysis.map(item => `<p>${item}</p>`).join("")}
-
-                <p>فعالیت روزانه: ${activity}</p>
-                <p>ورزش هفتگی: ${exercise}</p>
-                <p>کیفیت خواب: ${sleep}</p>
-
-            </div>
-
-            <p class="analysis-note">
-                این گزارش آموزشی و عمومی است و جایگزین ارزیابی تخصصی پزشکی یا تغذیه نیست.
-            </p>
-
-            <button type="button" id="restartQuestionnaire">
-                شروع دوباره پرسش‌نامه
-            </button>
-
-        </div>
-    `;
-
-    questionNumber.textContent = "تحلیل نهایی";
-    progressPercent.textContent = "۱۰۰٪";
-    progressFill.style.width = "100%";
-
-    previousQuestion.style.display = "none";
-    nextQuestion.style.display = "none";
-
-    document.getElementById("restartQuestionnaire")
-        .addEventListener("click", restartQuestionnaire);
-}
-
-
-// =====================================
-// 6. شروع دوباره پرسش‌نامه
-// =====================================
-
-function restartQuestionnaire() {
-    currentQuestion = 0;
-    answers = [];
-
-    nextQuestion.style.display = "inline-block";
-
-    showQuestion();
-}
-
-
-// =====================================
-// 7. فعال‌سازی PWA و Service Worker
-// =====================================
-
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-
-        navigator.serviceWorker.register("./sw.js")
-            .then(registration => {
-                console.log(
-                    "FitMind Service Worker فعال شد:",
-                    registration.scope
-                );
-            })
-            .catch(error => {
-                console.error(
-                    "خطا در فعال‌سازی Service Worker:",
-                    error
-                );
-            });
-
-    });
+  });
 }
