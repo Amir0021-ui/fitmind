@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاسبه BMI | تحلیل هوشمند بدن</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <h1>FitMind</h1>
+        <button id="themeToggle" class="theme-toggle">🌙</button>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h2>سلامتی خودت رو بهتر بشناس!</h2>
+            <p>شاخص توده بدنی خودت رو محاسبه کن و گزارش شخصی دریافت کن.</p>
+        </section>
+
+        <section class="calculator">
+            <h2>محاسبه شاخص توده بدنی</h2>
+
+            <label for="height">قد (سانتی‌متر)</label>
+            <input id="height" type="number" placeholder="مثلاً ۱۸۵">
+
+            <label for="weight">وزن (کیلوگرم)</label>
+            <input id="weight" type="number" placeholder="مثلاً ۷۰">
+
+            <button id="calculate">محاسبه BMI</button>
+
+            <div id="result" class="result" style="display:none;">
+                <h3>نتیجه محاسبه</h3>
+                <div id="bmiValue" class="bmi-value"></div>
+                <h3 id="bmiStatus"></h3>
+                <p id="bmiMessage"></p>
+
+                <div class="scale">
+                    <div class="scale-marker" id="scaleMarker"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="questionnaire-section">
+            <h2>تحلیل هوشمند سبک زندگی</h2>
+            <p>با پاسخ به چند سؤال، پیشنهادهای متناسب با هدفت دریافت کن.</p>
+
+            <button id="startQuestionnaire" class="primary-button">
+                ✨ شروع تحلیل هوشمند
+            </button>
+
+            <div id="questionnaire" style="display:none;">
+                <div class="progress-info">
+                    <span id="questionNumber"></span>
+                    <span id="progressPercent"></span>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="progressFill"></div>
+                </div>
+
+                <div id="questionContent"></div>
+
+                <div class="question-navigation">
+                    <button id="previousQuestion">قبلی</button>
+                    <button id="nextQuestion">سؤال بعدی</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="history">
+            <h2>تاریخچه محاسبات</h2>
+            <div id="historyList"></div>
+            <button id="clearHistory" class="secondary-button">
+                پاک کردن تاریخچه
+            </button>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>FitMind | ابزار آموزشی سلامت و تناسب اندام</p>
+        <p>اطلاعات این سایت جایگزین مشاوره پزشکی نیست.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
