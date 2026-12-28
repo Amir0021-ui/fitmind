@@ -508,7 +508,18 @@ function showAnalysis() {
 function restartQuestionnaire() {
     currentQuestion = 0;
     answers = [];
-
+    // فعال‌سازی PWA
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .then(registration => {
+                console.log("FitMind PWA فعال شد:", registration.scope);
+            })
+            .catch(error => {
+                console.error("خطا در فعال‌سازی PWA:", error);
+            });
+    });
+}
     nextQuestion.style.display = "inline-block";
 
     showQuestion();
