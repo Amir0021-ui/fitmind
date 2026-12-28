@@ -18,6 +18,10 @@
     padding: 0;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Vazirmatn', sans-serif;
     background: var(--background);
@@ -25,6 +29,7 @@ body {
     line-height: 1.8;
     min-height: 100vh;
     transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
 }
 
 button,
@@ -36,11 +41,20 @@ button {
     cursor: pointer;
     border: none;
     transition: 0.25s;
+    -webkit-tap-highlight-color: transparent;
 }
 
 button:hover {
     transform: translateY(-2px);
 }
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(103, 88, 232, 0.3);
+    outline-offset: 3px;
+}
+
+/* هدر */
 
 .header {
     display: flex;
@@ -49,21 +63,27 @@ button:hover {
     padding: 18px 8%;
     background: var(--surface);
     box-shadow: var(--shadow);
+    position: relative;
+    z-index: 2;
 }
 
 .header h1 {
     color: var(--primary);
     font-size: 28px;
     font-weight: 800;
+    letter-spacing: -1px;
 }
 
 .theme-toggle {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     font-size: 20px;
     background: var(--background);
+    color: var(--text);
 }
+
+/* محتوای اصلی */
 
 .container {
     width: 90%;
@@ -71,10 +91,12 @@ button:hover {
     margin: 40px auto;
 }
 
+/* بخش معرفی */
+
 .hero {
     text-align: center;
     margin-bottom: 35px;
-    padding: 35px 20px;
+    padding: 40px 25px;
     background: linear-gradient(135deg, #6758e8, #a18af9);
     color: white;
     border-radius: 24px;
@@ -84,11 +106,15 @@ button:hover {
 .hero h2 {
     font-size: 27px;
     margin-bottom: 10px;
+    line-height: 1.6;
 }
 
 .hero p {
     opacity: 0.9;
+    font-size: 15px;
 }
+
+/* کارت‌ها */
 
 .calculator,
 .questionnaire-section,
@@ -108,6 +134,8 @@ button:hover {
     margin-bottom: 18px;
 }
 
+/* فرم محاسبه BMI */
+
 .calculator label {
     display: block;
     margin: 15px 0 7px;
@@ -123,6 +151,7 @@ button:hover {
     background: var(--background);
     color: var(--text);
     font-size: 16px;
+    transition: 0.25s;
 }
 
 .calculator input:focus {
@@ -134,13 +163,20 @@ button:hover {
 .primary-button {
     width: 100%;
     margin-top: 20px;
-    padding: 14px;
+    padding: 15px;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--primary), var(--secondary));
     color: white;
     font-size: 16px;
     font-weight: 700;
 }
+
+#calculate:hover,
+.primary-button:hover {
+    box-shadow: 0 8px 20px rgba(103, 88, 232, 0.25);
+}
+
+/* نتیجه BMI */
 
 .result {
     text-align: center;
@@ -164,6 +200,8 @@ button:hover {
 #bmiMessage {
     color: var(--muted);
 }
+
+/* نوار رنگی BMI */
 
 .scale {
     height: 12px;
@@ -193,6 +231,8 @@ button:hover {
     background: var(--text);
 }
 
+/* پرسش‌نامه */
+
 .questionnaire-section > p {
     color: var(--muted);
     margin-bottom: 10px;
@@ -207,6 +247,7 @@ button:hover {
     justify-content: space-between;
     font-size: 14px;
     margin-bottom: 10px;
+    gap: 10px;
 }
 
 .progress-bar {
@@ -236,13 +277,15 @@ button:hover {
 }
 
 .question-option {
+    width: 100%;
     text-align: right;
-    padding: 14px 18px;
+    padding: 15px 18px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--background);
     color: var(--text);
     font-size: 15px;
+    line-height: 1.8;
 }
 
 .question-option:hover,
@@ -260,6 +303,7 @@ button:hover {
 
 .question-navigation button {
     flex: 1;
+    min-height: 46px;
     padding: 12px;
     border-radius: 12px;
     background: var(--primary);
@@ -270,6 +314,8 @@ button:hover {
 #previousQuestion {
     background: #85839a;
 }
+
+/* تاریخچه */
 
 .history-item {
     padding: 13px;
@@ -284,10 +330,13 @@ button:hover {
 .secondary-button {
     background: #e75c68;
     color: white;
-    padding: 11px 18px;
+    padding: 12px 18px;
     border-radius: 10px;
     margin-top: 15px;
+    font-size: 14px;
 }
+
+/* تحلیل و نمودار */
 
 .analysis-card,
 .bmi-chart {
@@ -296,6 +345,7 @@ button:hover {
     border-radius: 18px;
     padding: 20px;
     margin: 18px 0;
+    min-width: 0;
 }
 
 .analysis-card h3,
@@ -390,6 +440,7 @@ button:hover {
 
 .analysis-result button {
     width: 100%;
+    min-height: 46px;
     padding: 13px;
     background: var(--primary);
     color: white;
@@ -397,12 +448,16 @@ button:hover {
     font-size: 15px;
 }
 
+/* پاورقی */
+
 footer {
     text-align: center;
     padding: 25px 15px;
     color: var(--muted);
     font-size: 13px;
 }
+
+/* انیمیشن */
 
 @keyframes appear {
     from {
@@ -435,33 +490,225 @@ body.dark-mode .question-option.selected {
     background: rgba(140, 120, 255, 0.18);
 }
 
-/* نمایش در موبایل */
+/* تبلت */
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
     .container {
-        width: 94%;
-        margin: 22px auto;
+        width: 92%;
+        margin: 30px auto;
     }
 
     .header {
-        padding: 15px 5%;
+        padding: 16px 5%;
     }
 
     .hero {
-        padding: 25px 15px;
-    }
-
-    .hero h2 {
-        font-size: 21px;
+        padding: 32px 20px;
     }
 
     .calculator,
     .questionnaire-section,
     .history {
-        padding: 20px;
+        padding: 25px;
+    }
+}
+
+/* موبایل */
+
+@media (max-width: 600px) {
+    body {
+        font-size: 14px;
+    }
+
+    .header {
+        padding: 12px 5%;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .theme-toggle {
+        width: 44px;
+        height: 44px;
+        font-size: 19px;
+    }
+
+    .container {
+        width: 93%;
+        margin: 20px auto;
+    }
+
+    .hero {
+        padding: 27px 17px;
+        margin-bottom: 20px;
+        border-radius: 19px;
+    }
+
+    .hero h2 {
+        font-size: 21px;
+        line-height: 1.7;
+    }
+
+    .hero p {
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    .calculator,
+    .questionnaire-section,
+    .history {
+        padding: 19px 16px;
+        margin-bottom: 17px;
+        border-radius: 17px;
+    }
+
+    .calculator h2,
+    .questionnaire-section h2,
+    .history h2 {
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    .calculator label {
+        font-size: 14px;
+    }
+
+    .calculator input {
+        padding: 14px;
+        font-size: 16px;
+        min-height: 49px;
+    }
+
+    #calculate,
+    .primary-button {
+        min-height: 49px;
+        font-size: 15px;
+        padding: 12px;
+    }
+
+    .result {
+        padding: 17px 12px;
+    }
+
+    .bmi-value {
+        font-size: 38px;
+    }
+
+    #bmiMessage {
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    .questionnaire-section > p {
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    #questionContent h3 {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+
+    .question-option {
+        padding: 13px;
+        min-height: 47px;
+        font-size: 14px;
+    }
+
+    .question-navigation {
+        gap: 9px;
+        margin-top: 20px;
+    }
+
+    .question-navigation button {
+        min-height: 47px;
+        font-size: 14px;
+    }
+
+    .history-item {
+        font-size: 12px;
+        line-height: 2;
+        padding: 11px;
+    }
+
+    .secondary-button {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .analysis-card,
+    .bmi-chart {
+        padding: 15px;
+        border-radius: 14px;
+    }
+
+    .analysis-card h3,
+    .bmi-chart h3 {
+        font-size: 16px;
+    }
+
+    .analysis-card p,
+    .bmi-chart p {
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    .bmi-chart-number {
+        font-size: 32px;
+        margin: 15px 0;
     }
 
     .bmi-chart-labels {
         font-size: 9px;
+        gap: 3px;
+    }
+
+    .analysis-note {
+        font-size: 11px;
+    }
+
+    footer {
+        padding: 20px 12px;
+        font-size: 11px;
+        line-height: 2;
+    }
+}
+
+/* گوشی‌های خیلی کوچک */
+
+@media (max-width: 360px) {
+    .container {
+        width: 94%;
+    }
+
+    .hero h2 {
+        font-size: 19px;
+    }
+
+    .calculator,
+    .questionnaire-section,
+    .history {
+        padding: 15px 12px;
+    }
+
+    .bmi-chart-labels {
+        font-size: 8px;
+    }
+
+    .question-navigation button {
+        font-size: 12px;
+    }
+}
+
+/* کاهش انیمیشن برای افرادی که ترجیح می‌دهند */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }
